@@ -1,0 +1,112 @@
+id	Name 	salary	managerId
+1.Table: Employee
+
+Question: Publish the names of employees who earn more than their manager.
+select e.name as Employee
+from Employee e
+join Employee m
+on e.managerId = m.id
+where e.salary > m.salary;
+2.Table: Orders
+order	Customer_id	Amount
+
+Question: Calculate the total cost for each customer.
+select customer_id,
+sum(amount) as total_amount 
+from Orders 
+group by customer_id;
+3. Table:Orders
+Order_id	Sutomer_id
+
+Question: Exclude customers who have placed more than 2 orders.
+select customer_id,
+count(*) as order_count
+from Orders
+group by customer_id
+having count(*) > 2;
+4. Table: Employee
+id	name	Salary
+
+Question: Lay off employees who earn above the average salary.
+select name, id, salary
+from Employee
+where salary > (select avg(salary) from Employee);
+5. Table:Clients
+id	name	Last_login_date
+
+Question: Exclude customers who haven't logged into the system in the last 30 days.
+select id, name
+from Clients
+where last_login_date < NOW() - INTERVAL 30 DAY;
+6.Segmentation
+Tables:
+Clients
+id	name	city
+
+Transactions
+id	Client_id	amount	Transaction_date
+
+Question: Exclude customers who have spent more than 5,000 dollars in the last 30 days.
+SELECT c.id,
+       c.name,
+       SUM(t.amount) AS total_amount
+FROM Clients c
+JOIN Transactions t 
+     ON c.id = t.client_id
+WHERE t.transaction_date >= NOW() - INTERVAL 30 DAY
+GROUP BY c.id, c.name
+HAVING SUM(t.amount) > 5000;
+7. LEFT JOIN
+Tables:
+Clients
+id	name
+
+Loans
+id	Client_id	Status
+
+Question: Exclude customers who have never taken out a loan.
+SELECT c.id, c.name
+FROM Clients c
+LEFT JOIN Loans l 
+     ON c.id = l.client_id
+WHERE l.client_id IS NULL;
+8. Anti-Fraud
+Table: Transactions
+id	Client_id	amount	Transaction_date
+
+Question: Exclude customers who have made more than three transactions in one day.
+SELECT client_id,
+       DATE(transaction_date) AS transaction_date,
+       COUNT(*) AS transaction_count
+FROM Transactions
+GROUP BY client_id, DATE(transaction_date)
+HAVING COUNT(*) > 3;
+9. Window function
+Table: Transactions
+id	Client_id	amount	Transaction_date
+
+Question: Retrieve the most recent transaction for each customer.
+SELECT t.client_id,
+       t.amount,
+       t.transaction_date
+FROM Transactions t
+JOIN (
+      SELECT client_id, 
+             MAX(transaction_date) AS max_date
+      FROM Transactions
+      GROUP BY client_id
+     ) latest
+ON t.client_id = latest.client_id
+AND t.transaction_date = latest.max_date;
+
+10. CVM trigger
+Table: Clients
+id	name	Last_logic_date	Balance
+
+Question: Exclude customers whose balance is greater than 0 but who have not logged into the system in the last 60 days.
+SELECT id, name
+FROM Clients
+WHERE balance > 0
+AND last_login_date < NOW() - INTERVAL 60 DAY;
+
+
